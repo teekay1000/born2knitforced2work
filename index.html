@@ -43,6 +43,8 @@
         <input id="email" class="min-w-0 border-b-2 border-dashed border-ink/50 bg-transparent px-1 py-2 text-center text-base text-ink outline-none placeholder:text-ink/50 focus:border-ink" type="email" name="email" placeholder="Your email" autocomplete="email" required>
         <input class="absolute -left-[9999px]" type="text" name="_honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button class="font-stitch cursor-pointer border-2 border-dashed border-umber/70 px-5 pt-3 pb-2.5 text-xl leading-none whitespace-nowrap text-umber uppercase transition-colors hover:bg-umber/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-umber disabled:cursor-default disabled:opacity-60" type="submit">Send</button>
+        <!-- Shown in place of the fields once the form has been sent -->
+        <p id="thanks" class="font-stitch text-center text-[clamp(1.35rem,7vw,1.9rem)] leading-[1.15] text-balance text-umber uppercase" role="status" tabindex="-1" hidden>Thank you for reaching out</p>
       </form>
       <p class="absolute inset-x-0 top-full mt-2 text-center text-sm" id="message" role="status" aria-live="polite"></p>
     </div>
@@ -54,6 +56,7 @@
     const form = document.getElementById('signup');
     const message = document.getElementById('message');
     const button = form.querySelector('button');
+    const thanks = document.getElementById('thanks');
 
     function say(text) {
       message.innerHTML = '';
@@ -74,7 +77,10 @@
         });
         if (!response.ok) throw new Error('Formspark returned ' + response.status);
         form.reset();
-        say('Thank you. We will be in touch.');
+        // Success: clear the patch and leave only the thank-you on it.
+        for (const el of form.children) el.hidden = el !== thanks;
+        message.innerHTML = '';
+        thanks.focus();
       } catch (err) {
         console.error(err);
         say('Something went wrong. Please try again.');
