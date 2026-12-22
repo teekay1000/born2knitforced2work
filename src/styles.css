@@ -3,21 +3,12 @@
 @theme {
   --color-ink: #141210;
   --color-cream: #f4efe6;
-  --color-brown: #75482a;
+  --color-pink: #f2b0ec;
   --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-stitch: "Home Sweet Home Outline", "Courier New", monospace;
-  --color-umber: #3a2416;
-}
-
-/* The video only feeds the shader. It is shown directly if WebGL is missing. */
-#source {
-  visibility: hidden;
-}
-.no-webgl #source {
-  visibility: visible;
-}
-.no-webgl #knit {
-  display: none;
+  --color-rose: #b0408e;
+  --color-sky: #5fb9d1;
+  --color-butter: #f4efb5;
 }
 
 @font-face {
@@ -26,21 +17,38 @@
   font-display: swap;
 }
 
-/* Brown knit, tiled. The image is seamless, so the repeat has no visible edges. */
+/* Pink knit, tiled. The image is seamless, so the repeat has no visible edges. */
 .fabric {
   background-image: url("knit.jpg");
   background-size: 317px auto;
 }
-/* Finer knit on phones, so the graphic keeps enough stitches to read. knit.js follows this size. */
+/* Finer knit on phones. */
 @media (max-width: 640px) {
   .fabric {
     background-size: 211px auto;
   }
 }
 
-/* Cream fabric patch with a running-stitch border, stretched to fit the form. */
+/* Butter-yellow fabric patch with a running-stitch border, stretched to fit the form. */
 .patch {
   background-image: url("patch.webp");
   background-size: 100% 100%;
-  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.55));
+  filter: drop-shadow(0 2px 3px rgb(110 30 90 / 0.3));
+}
+
+/* The horse: five photos side by side in one image, shown one at a time. */
+.gallop {
+  background: url("horse-frames.webp") 0 0 / 500% 100% no-repeat;
+  animation: gallop 0.6s steps(5, jump-none) infinite;
+}
+@keyframes gallop {
+  to { background-position: 100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallop { animation: none; }
+}
+
+/* Butter-yellow logo with a baby-blue edge, like the lambs on the bag. */
+.logo {
+  filter: drop-shadow(1.5px 1.5px 0 var(--color-sky));
 }
