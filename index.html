@@ -29,7 +29,7 @@
     </h1>
 
     <!-- The knit graphic, multiplied onto the knit background. The video only feeds the shader. -->
-    <div class="relative my-6 aspect-video w-[min(100%,72rem,max(20rem,calc((100dvh-30rem)*16/9)))]">
+    <div class="relative -mx-5 my-6 aspect-3/2 w-[calc(100%+2.5rem)] sm:mx-0 sm:aspect-video sm:w-[min(100%,72rem,max(20rem,calc((100dvh-30rem)*16/9)))]">
       <canvas id="knit" class="absolute inset-0 h-full w-full mix-blend-multiply" aria-hidden="true"></canvas>
       <video id="source" class="absolute inset-0 h-full w-full object-cover mix-blend-multiply" src="assets/horse.mp4" poster="assets/poster.jpg"
              muted loop playsinline preload="auto" aria-hidden="true"></video>
