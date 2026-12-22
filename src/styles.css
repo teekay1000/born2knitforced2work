@@ -3,9 +3,10 @@
 @theme {
   --color-ink: #141210;
   --color-cream: #f4efe6;
-  --color-brown: #2a1b12;
+  --color-brown: #75482a;
   --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-stitch: "Home Sweet Home", "Courier New", monospace;
+  --font-stitch: "Home Sweet Home Outline", "Courier New", monospace;
+  --color-umber: #3a2416;
 }
 
 /* The video only feeds the shader. It is shown directly if WebGL is missing. */
@@ -20,15 +21,21 @@
 }
 
 @font-face {
-  font-family: "Home Sweet Home";
-  src: url("fonts/home-sweet-home.otf") format("opentype");
+  font-family: "Home Sweet Home Outline";
+  src: url("fonts/home-sweet-home-outline.otf") format("opentype");
   font-display: swap;
 }
 
-/* Brown felt, tiled. The image is seamless, so the repeat has no visible edges. */
-.felt {
-  background-image: url("felt.jpg");
-  background-size: 384px 384px;
+/* Brown knit, tiled. The image is seamless, so the repeat has no visible edges. */
+.fabric {
+  background-image: url("knit.jpg");
+  background-size: 317px auto;
+}
+/* Finer knit on phones, so the graphic keeps enough stitches to read. knit.js follows this size. */
+@media (max-width: 640px) {
+  .fabric {
+    background-size: 211px auto;
+  }
 }
 
 /* Cream fabric patch with a running-stitch border, stretched to fit the form. */

@@ -1,13 +1,16 @@
-// Knit shader background.
-// Ported from the Asimov playground "24-knit-shader" CrochetEffect to plain WebGL,
-// sampling a looping video instead of a 3D scene.
+// Knit graphic.
+// Draws the video as dyed stitches on the same stitch grid as the knit photo behind it.
+// The canvas is multiplied onto that photo, so the yarn texture comes from the real
+// sweater and the video only decides which stitches are dark.
+// (Started from the Asimov playground "24-knit-shader"; that effect drew its own
+// stitches, this one borrows the background's.)
 
 const SETTINGS = {
-  stitchesAcross: 84, // how many stitches span the width of the graphic
-  minStitchPx: 6, // floor so stitches stay readable on phones
-  rotationAngle: 67,
-  aspectRatio: 1.5,
-  noiseAmount: 0.1,
+  // The background tile (assets/knit.jpg) holds this many stitches.
+  tileColumns: 26,
+  tileRows: 25,
+  tileAspect: 675 / 634, // tile height / width
+  vDepth: 0.5, // how far each stitch dips in the middle, as a fraction of its height
   maxDpr: 2,
 };
 
@@ -21,70 +24,57 @@ const FRAG = `
 precision highp float;
 
 uniform sampler2D inputBuffer;
-uniform vec2 resolution;
+uniform vec2 resolution; // canvas size, device pixels
 uniform vec2 mediaSize;
-uniform float cellPx;
-uniform float rotationAngle;
-uniform float aspectRatio;
-uniform float noiseAmount;
+uniform vec2 origin;     // canvas top-left on the page, device pixels
+uniform vec2 cell;       // one stitch, device pixels
+uniform float vDepth;
 
 float random(vec2 st) {
   return fract(sin(dot(st.xy, vec2(12.9898, 78.233))) * 43758.5453123);
 }
 
-// Map screen UV to media UV so the media covers the screen (like object-fit: cover).
+// Map canvas UV to media UV so the media covers the canvas (like object-fit: cover).
 vec2 coverUV(vec2 uv) {
-  float screenAspect = resolution.x / resolution.y;
+  float canvasAspect = resolution.x / resolution.y;
   float mediaAspect = mediaSize.x / mediaSize.y;
-  vec2 scale = screenAspect > mediaAspect
-    ? vec2(1.0, mediaAspect / screenAspect)
-    : vec2(screenAspect / mediaAspect, 1.0);
+  vec2 scale = canvasAspect > mediaAspect
+    ? vec2(1.0, mediaAspect / canvasAspect)
+    : vec2(canvasAspect / mediaAspect, 1.0);
   return (uv - 0.5) * scale + 0.5;
 }
 
 void main() {
-  vec2 scaledUV = gl_FragCoord.xy / cellPx;
+  // Position on the page, measured from its top-left like the background tile.
+  vec2 page = vec2(gl_FragCoord.x, resolution.y - gl_FragCoord.y) + origin;
 
-  vec2 cellPosition = floor(scaledUV);
-  vec2 cellUV = fract(scaledUV);
-  vec2 centered = cellUV - 0.5;
+  // Which stitch is this pixel in? Columns are straight; rows dip in the middle of
+  // each column, so every cell is a V like a real knit stitch.
+  float column = floor(page.x / cell.x);
+  float across = fract(page.x / cell.x);
+  float dip = vDepth * cell.y * (1.0 - abs(2.0 * across - 1.0));
+  float row = floor((page.y - dip) / cell.y);
 
-  // Add noise to centers
-  vec2 noisyCenter = centered + (vec2(
-    random(cellPosition + centered),
-    random(cellPosition + centered + 1.0)
-  ) - 0.5) * noiseAmount;
+  // One colour per stitch, taken from the video at the stitch's centre.
+  vec2 centre = vec2(column + 0.5, row + 0.5 + vDepth * 0.5) * cell - origin;
+  vec2 uv = vec2(centre.x / resolution.x, 1.0 - centre.y / resolution.y);
+  vec3 sampleColor = texture2D(inputBuffer, coverUV(clamp(uv, 0.0, 1.0))).rgb;
+  float luma = dot(sampleColor, vec3(0.299, 0.587, 0.114));
 
-  // Alternate stitch direction
-  float isAlternate = mod(cellPosition.x, 2.0);
-  float angle = isAlternate == 0.0 ? radians(-rotationAngle) : radians(rotationAngle);
-  float c = cos(angle);
-  float s = sin(angle);
-  vec2 rotated = vec2(
-    noisyCenter.x * c - noisyCenter.y * s,
-    noisyCenter.x * s + noisyCenter.y * c
-  );
+  // The pale backdrop of the footage becomes undyed yarn, the dark subject dyed yarn.
+  float dye = 1.0 - smoothstep(0.22, 0.6, luma);
 
-  // Stitch shape
-  float ellipse = length(vec2(rotated.x, rotated.y * aspectRatio));
+  // Fade out towards the edges so there is no visible rectangle.
+  float edge = smoothstep(0.0, 0.07, min(uv.x, 1.0 - uv.x))
+             * smoothstep(0.0, 0.1, min(uv.y, 1.0 - uv.y));
+  dye *= edge;
 
-  // Sample colour at the cell centre
-  vec2 samplePos = (cellPosition + 0.5) * cellPx / resolution;
-  vec4 color = texture2D(inputBuffer, coverUV(samplePos));
+  // Slight variation from stitch to stitch, as hand-dyed yarn has.
+  dye *= mix(0.82, 1.0, random(vec2(column, row)));
 
-  // Stitch shape and yarn shading, as in the original effect
-  float stitchMask = smoothstep(0.25, 1.0, 1.0 - ellipse);
-  float yarnVariation = clamp(random(cellPosition) * 1.5, 0.5, 1.0);
-  float edgeDarkening = smoothstep(0.0, 0.15, ellipse);
-  float stitch = stitchMask * yarnVariation * mix(0.7, 1.0, edgeDarkening);
-
-  // The canvas is multiplied onto the felt behind it: white leaves the felt untouched,
-  // darker values shade it. The footage sets how dark each stitch is (its pale backdrop
-  // is lifted to near white), and the gaps between stitches shade the felt a little more.
-  // Floors keep the darkest areas showing felt fibres instead of going black.
-  vec3 tone = clamp(color.rgb * 1.3, 0.0, 1.0);
-  vec3 shade = mix(vec3(0.3), vec3(1.0), tone) * mix(0.55, 1.0, smoothstep(0.0, 0.45, stitch));
-  gl_FragColor = vec4(shade, 1.0);
+  // Multiplied onto the sweater: white leaves it untouched, this dark brown dyes it.
+  vec3 dyed = vec3(0.17, 0.12, 0.09);
+  gl_FragColor = vec4(mix(vec3(1.0), dyed, dye), 1.0);
 }`;
 
 function compile(gl, type, source) {
@@ -110,7 +100,7 @@ function initKnit(canvas, video, posterSrc) {
   }
   gl.useProgram(program);
 
-  // One triangle that covers the screen
+  // One triangle that covers the canvas
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const position = gl.getAttribLocation(program, 'position');
@@ -121,11 +111,10 @@ function initKnit(canvas, video, posterSrc) {
   const uniforms = {
     resolution: u('resolution'),
     mediaSize: u('mediaSize'),
-    cellPx: u('cellPx'),
+    origin: u('origin'),
+    cell: u('cell'),
   };
-  gl.uniform1f(u('rotationAngle'), SETTINGS.rotationAngle);
-  gl.uniform1f(u('aspectRatio'), SETTINGS.aspectRatio);
-  gl.uniform1f(u('noiseAmount'), SETTINGS.noiseAmount);
+  gl.uniform1f(u('vDepth'), SETTINGS.vDepth);
 
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -133,14 +122,15 @@ function initKnit(canvas, video, posterSrc) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-  // Placeholder pixel until the poster or video is ready
+  // Placeholder pixel (white = nothing dyed) until the poster or video is ready
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE,
-    new Uint8Array([200, 200, 200, 255]));
+    new Uint8Array([255, 255, 255, 255]));
 
   let mediaW = 16;
   let mediaH = 9;
   let videoReady = false;
   let dirty = true;
+  let layoutKey = '';
 
   function upload(source, w, h) {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
@@ -156,27 +146,35 @@ function initKnit(canvas, video, posterSrc) {
   };
   poster.src = posterSrc;
 
-  function resize() {
+  // Keep the stitch grid locked to the background tile: same stitch size, same origin.
+  function layout() {
     const dpr = Math.min(window.devicePixelRatio || 1, SETTINGS.maxDpr);
-    const w = Math.round(canvas.clientWidth * dpr);
-    const h = Math.round(canvas.clientHeight * dpr);
+    const rect = canvas.getBoundingClientRect();
+    const tileW = parseFloat(getComputedStyle(document.body).backgroundSize) || 317;
+    const key = [dpr, rect.width, rect.height, rect.left + window.scrollX, rect.top + window.scrollY, tileW].join();
+    if (key === layoutKey) return;
+    layoutKey = key;
+
+    const w = Math.round(rect.width * dpr);
+    const h = Math.round(rect.height * dpr);
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
       gl.viewport(0, 0, w, h);
-      dirty = true;
     }
-    const stitchCss = Math.max(
-      canvas.clientWidth / SETTINGS.stitchesAcross,
-      SETTINGS.minStitchPx
-    );
     gl.uniform2f(uniforms.resolution, w, h);
-    gl.uniform1f(uniforms.cellPx, stitchCss * dpr);
+    gl.uniform2f(uniforms.origin, (rect.left + window.scrollX) * dpr, (rect.top + window.scrollY) * dpr);
+    gl.uniform2f(
+      uniforms.cell,
+      (tileW / SETTINGS.tileColumns) * dpr,
+      ((tileW * SETTINGS.tileAspect) / SETTINGS.tileRows) * dpr
+    );
+    dirty = true;
   }
 
   let lastTime = -1;
   function frame() {
-    resize();
+    layout();
     if (video.readyState >= 2 && video.videoWidth && video.currentTime !== lastTime) {
       videoReady = true;
       lastTime = video.currentTime;
