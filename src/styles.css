@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #141210;
+  --color-cream: #f4efe6;
+  --color-brown: #2a1b12;
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-stitch: "Home Sweet Home", "Courier New", monospace;
+}
+
+/* The video only feeds the shader. It is shown directly if WebGL is missing. */
+#source {
+  visibility: hidden;
+}
+.no-webgl #source {
+  visibility: visible;
+}
+.no-webgl #knit {
+  display: none;
+}
+
+@font-face {
+  font-family: "Home Sweet Home";
+  src: url("fonts/home-sweet-home.otf") format("opentype");
+  font-display: swap;
+}
+
+/* Brown felt, tiled. The image is seamless, so the repeat has no visible edges. */
+.felt {
+  background-image: url("felt.jpg");
+  background-size: 384px 384px;
+}
+
+/* Cream fabric patch with a running-stitch border, stretched to fit the form. */
+.patch {
+  background-image: url("patch.webp");
+  background-size: 100% 100%;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.55));
+}
