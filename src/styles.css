@@ -48,7 +48,7 @@
   .gallop { animation: none; }
 }
 
-/* Butter-yellow logo with a baby-blue edge, like the lambs on the bag. */
+/* Red logo with a baby-blue edge. */
 .logo {
   filter: drop-shadow(1.5px 1.5px 0 var(--color-sky));
 }
