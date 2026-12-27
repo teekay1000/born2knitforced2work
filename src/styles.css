@@ -63,6 +63,9 @@ body::after { border: var(--frame) solid transparent; border-image: url("border.
 .frame-top[data-end="in"] .frame-arm::after { top: calc(var(--frame) * 0.7598); }
 .site-header { z-index: 61; top: var(--frame); right: var(--frame); left: var(--frame); background-position: calc(-1 * var(--frame)) calc(-1 * var(--frame)); }
 
+/* The home page tagline, on a strip of the same paper as the page. */
+.tagline { @apply bg-ice px-4 py-2; background-image: url("paper.webp"); background-size: 1920px 1080px; background-blend-mode: multiply; }
+
 /* Every section fills at least one screen (inside the border). */
 .hero { min-height: calc(100dvh - 2 * var(--frame)); @apply flex flex-col items-center justify-center pt-[var(--header-h)] pb-[calc(2rem+env(safe-area-inset-bottom))]; }
 .section { min-height: calc(100dvh - 2 * var(--frame)); @apply pt-[var(--header-h)] pb-24 sm:pb-32; }
