@@ -2,8 +2,10 @@
 
 @theme {
   --color-ink: #141210;
+  --color-paper: #fff5f1;   /* page text on the red background */
+  --color-glow: #ffe95c;    /* hover colour for page text: the tagline's yellow */
   --color-cream: #f4efe6;
-  --color-ice: #ffffff;   /* the page colour; the paper texture is multiplied over it */
+  --color-ice: #c13b3b;   /* the page colour; the paper texture is multiplied over it */
   --color-rose: #b0408e;
   --color-sky: #5fb9d1;
   --color-butter: #f4efb5;
@@ -26,10 +28,14 @@
 /* Header: fixed, a nav link either side of the logo. site.js keeps --header-h equal to its height. */
 :root { --header-h: 7.5rem; }
 .site-header { @apply fixed inset-x-0 top-0 grid grid-cols-2 items-center gap-x-3 bg-ice px-4 pt-[calc(0.9rem+env(safe-area-inset-top))] pb-3 sm:px-8 sm:pt-5 sm:pb-4 lg:px-12; }
-.nav-link { @apply font-gothic relative text-[clamp(0.72rem,1.4vw,1.3rem)] leading-none tracking-wide text-ink/80 uppercase no-underline transition-colors duration-300 hover:text-rose; }
-.nav-link[aria-current] { @apply text-rose; }
+.nav-link { @apply font-gothic relative text-[clamp(0.72rem,1.4vw,1.3rem)] leading-none tracking-wide text-paper/85 uppercase no-underline transition-colors duration-300 hover:text-paper; }
+.nav-link[aria-current] { @apply text-paper; }
+/* The nav words are drawn lettering (one SVG each), tinted with the link's colour. */
+.nav-link { display: inline-flex; }
+.nav-word { display: block; width: 6.03em; height: 1.232em; background-color: currentColor; -webkit-mask: url("nav-workshops.svg") center / contain no-repeat; mask: url("nav-workshops.svg") center / contain no-repeat; }
+.nav-word-commissions { width: 6.41em; height: 1.075em; -webkit-mask-image: url("nav-commissions.svg"); mask-image: url("nav-commissions.svg"); }
 /* a stitched underline that draws in under the section you are in */
-.nav-link::after { content: ""; @apply absolute inset-x-0 -bottom-2 origin-left scale-x-0 border-b-2 border-dashed border-sky transition-transform duration-500; }
+.nav-link::after { content: ""; @apply absolute inset-x-0 -bottom-2 origin-left scale-x-0 border-b-2 border-dashed border-paper transition-transform duration-500; }
 .nav-link[aria-current]::after { @apply scale-x-100; }
 
 /* The horse: five photos side by side in one image, shown one at a time. */
@@ -39,8 +45,17 @@
 
 /* The pink script wordmark: full width above the nav on a phone, between the links from a tablet up. */
 /* The logo sits in the top of the border itself, in a gap the vine leaves for it. */
-.logo-link { position: fixed; top: 0; left: 50%; translate: -50% 0; height: var(--frame); display: flex; align-items: center; }
-.logo { height: calc(var(--frame) * 0.74); width: auto; max-width: none; }
+html.framed .logo-link { position: fixed; top: 0; left: 50%; translate: -50% 0; height: var(--frame); display: flex; align-items: center; }
+html.framed .logo { height: calc(var(--frame) * 0.74); width: auto; max-width: none; }
+/* Without the border: the logo across the top on a phone with the links beneath it, and between the links from a tablet up. */
+html:not(.framed) .logo-link { order: -1; grid-column: 1 / -1; justify-self: center; }
+html:not(.framed) .logo { width: min(100%, 19rem); height: auto; }
+html:not(.framed) .site-header { row-gap: 0.9rem; }
+@media (min-width: 40rem) {
+  html:not(.framed) .site-header { grid-template-columns: 1fr auto 1fr; column-gap: 1.5rem; }
+  html:not(.framed) .logo-link { order: 0; grid-column: auto; }
+  html:not(.framed) .logo { width: clamp(15rem, 34vw, 29rem); }
+}
 
 /* Paper: a seamless 3840x2160 sheet shown at half size, so it stays sharp on high-density screens. */
 /* The fixed header carries the same sheet, so it has no visible edge at the top of the page. */
@@ -48,9 +63,10 @@ body, .site-header { background-image: url("paper.webp"); background-size: 1920p
 
 /* ---- The quilt border: a vine of leaves and flowers framing the window on every page ---- */
 /* border.svg holds four corners and one repeating piece per side; the browser repeats the pieces to fit. */
-:root { --frame: clamp(1.75rem, 4.6vw, 4.25rem); }
+:root { --frame: 0px; }
+html.framed { --frame: clamp(1.75rem, 4.6vw, 4.25rem); }   /* the border is switched off for now: add class="framed" to <html> to bring it back */
 body { padding: var(--frame); }
-body::before, body::after { content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+html.framed body::before, html.framed body::after { content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none; }
 /* a paper-coloured band behind the vine, so page content never shows through it while scrolling */
 body::before { border: var(--frame) solid color-mix(in srgb, var(--color-ice) 97.5%, #000); }
 body::after { border: var(--frame) solid transparent; border-image: url("border.svg") 356 / var(--frame) round; }
@@ -59,8 +75,23 @@ body::after { border: var(--frame) solid transparent; border-image: url("border.
 .frame-top { position: fixed; top: 0; right: var(--frame); left: var(--frame); height: var(--frame); z-index: 61; pointer-events: none; }
 .frame-arm { position: absolute; top: 0; left: 0; width: var(--arm, 0px); height: 100%; background: url("border-top.svg") left top / var(--wave, 1px) 100% repeat-x; }
 .frame-arm-r { right: 0; left: auto; transform: scaleX(-1); }
-.frame-arm::after { content: ""; position: absolute; top: calc(var(--frame) * 0.2402); right: 0; width: calc(var(--frame) * 0.5618); aspect-ratio: 1; translate: 50% -50%; background: url("border-flower.svg") center / contain no-repeat; }
+.frame-arm::before, .frame-arm::after { content: ""; position: absolute; top: calc(var(--frame) * 0.2402); width: calc(var(--frame) * 0.5618); aspect-ratio: 1; background: url("border-flower.svg") center / contain no-repeat; }
+.frame-arm::before { left: 0; translate: -50% -50%; }   /* the flower where the arm meets its corner */
+.frame-arm::after { right: 0; translate: 50% -50%; }
 .frame-top[data-end="in"] .frame-arm::after { top: calc(var(--frame) * 0.7598); }
+/* A stretch of vine between a nav link and the logo, with a flower at each end. */
+.frame-mid { position: absolute; top: 0; left: var(--mid-x, 0px); width: var(--mid, 0px); height: 100%; background: url("border-top.svg") left top / var(--wave, 1px) 100% repeat-x; }
+.frame-mid-r { right: var(--mid-x, 0px); left: auto; transform: scaleX(-1); }
+.frame-mid::before, .frame-mid::after { content: ""; position: absolute; top: calc(var(--frame) * 0.2402); width: calc(var(--frame) * 0.5618); aspect-ratio: 1; background: url("border-flower.svg") center / contain no-repeat; }
+.frame-mid::before { left: 0; translate: -50% -50%; }
+.frame-mid::after { right: 0; translate: 50% -50%; }
+.frame-top[data-mid="in"] .frame-mid::after { top: calc(var(--frame) * 0.7598); }
+html:not(.nav-in-border) .frame-mid { display: none; }
+/* When there is room, the nav links move up into the border too (site.js adds the class and sets --x). */
+html.nav-in-border .site-header { height: 0; padding: 0; background: none; }
+html.nav-in-border .nav-link { position: fixed; top: calc(var(--frame) / 2); left: var(--x, 50%); translate: -50% -50%; white-space: nowrap; }
+html.nav-in-border .nav-link::after { bottom: -0.35rem; }
+html.nav-in-border .hero, html.nav-in-border .section { padding-top: clamp(1.5rem, 3vw, 3rem); }
 .site-header { z-index: 61; top: var(--frame); right: var(--frame); left: var(--frame); background-position: calc(-1 * var(--frame)) calc(-1 * var(--frame)); }
 
 /* The home page tagline, on a strip of the same paper as the page. */
@@ -80,16 +111,16 @@ body::after { border: var(--frame) solid transparent; border-image: url("border.
 .side-sticky { @apply lg:sticky lg:top-[calc(var(--frame)+var(--header-h)+1.25rem)]; }
 .workshop-list { @apply space-y-7 lg:space-y-9 lg:pr-[8%]; }
 .workshop { @apply flex cursor-default flex-col items-start gap-2 outline-none; }
-.workshop-no { @apply text-[clamp(0.75rem,0.82vw,0.8125rem)] tracking-[-0.01em] text-ink/40 transition-colors duration-300; }
+.workshop-no { @apply text-[clamp(0.75rem,0.82vw,0.8125rem)] tracking-[-0.01em] text-paper/60 transition-colors duration-300; }
 .workshop-name { @apply text-[clamp(1.75rem,2.45vw,2.4rem)] leading-[1] tracking-[-0.035em] transition-[color,translate] duration-300 ease-out; }
-.workshop-tag { @apply font-stitch mt-1 border-2 border-dashed border-sky px-2.5 pt-1.5 pb-1 text-sm leading-none text-rose uppercase transition-[opacity,translate] duration-300 ease-out; }
-.workshop-tba .workshop-name { @apply text-ink/20; }
+.workshop-tag { @apply font-stitch mt-1 border-2 border-dashed border-paper/70 px-2.5 pt-1.5 pb-1 text-sm leading-none text-paper uppercase transition-[opacity,translate] duration-300 ease-out; }
+.workshop-tba .workshop-name { @apply text-paper/40; }
 @media (hover: hover) {
   .workshop-tag { @apply -translate-y-1.5 opacity-0; }
   .workshop:is(:hover, :focus-visible) .workshop-tag { @apply translate-y-0 opacity-100; }
-  .workshop:is(:hover, :focus-visible) .workshop-name { @apply translate-x-2 text-rose; }
-  .workshop-tba:is(:hover, :focus-visible) .workshop-name { @apply text-rose/60; }
-  .workshop:is(:hover, :focus-visible) .workshop-no { @apply text-ink/70; }
+  .workshop:is(:hover, :focus-visible) .workshop-name { @apply translate-x-2 text-glow; }
+  .workshop-tba:is(:hover, :focus-visible) .workshop-name { @apply text-glow/70; }
+  .workshop:is(:hover, :focus-visible) .workshop-no { @apply text-paper/90; }
 }
 /* The mailing-list patch: on a desktop it sticks to the bottom of the screen with only its top showing. */
 .patch-peek { @apply relative z-10 mx-auto mt-20 w-full max-w-sm sm:mt-28; }
@@ -114,3 +145,285 @@ body::after { border: var(--frame) solid transparent; border-image: url("border.
 .patch-button { @apply font-stitch cursor-pointer border-2 border-dashed border-sky px-5 pt-3 pb-2.5 text-xl leading-none whitespace-nowrap text-rose uppercase transition-colors hover:bg-sky/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose disabled:cursor-default disabled:opacity-60; }
 .patch-thanks { @apply font-stitch text-center text-[clamp(1.35rem,7vw,1.9rem)] leading-[1.15] text-balance text-rose uppercase; }
 .patch-message { @apply absolute inset-x-0 top-full mt-2 text-center text-sm text-rose; }
+
+/* ---- Quilt glyphs: small appliqué motifs used as pictograms in the text, cursors, hovers and backgrounds ---- */
+.g { display: inline-block; width: 1.12em; height: 1.12em; margin: 0 0.16em; vertical-align: -0.22em; background: center / contain no-repeat; rotate: var(--r, 0deg);
+     transition: rotate 0.55s cubic-bezier(0.3, 1.6, 0.5, 1), scale 0.55s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.g:hover { rotate: calc(var(--r, 0deg) + 32deg); scale: 1.4; }
+.page-title { white-space: nowrap; }
+/* The page titles use the same drawn lettering as the nav, at three-quarters of the old title's size. */
+.title-word { display: inline-block; width: 3.95em; height: 0.807em; vertical-align: -0.12em; background-color: currentColor; -webkit-mask: url("nav-workshops.svg") left center / contain no-repeat; mask: url("nav-workshops.svg") left center / contain no-repeat; }
+.title-word-commissions { width: 4.2em; height: 0.704em; -webkit-mask-image: url("nav-commissions.svg"); mask-image: url("nav-commissions.svg"); }
+.page-title .g { width: 0.5em; height: 0.5em; margin-left: 0.16em; vertical-align: 0.02em; }
+.g-border-rosette { background-image: url("glyphs/border-rosette.webp"); }
+.g-buds-around-a-rose { background-image: url("glyphs/buds-around-a-rose.webp"); }
+.g-clover-and-holly { background-image: url("glyphs/clover-and-holly.webp"); }
+.g-compass-rose-blossom { background-image: url("glyphs/compass-rose-blossom.webp"); }
+.g-crossed-bud-stems { background-image: url("glyphs/crossed-bud-stems.webp"); }
+.g-crossed-leaves-and-petals { background-image: url("glyphs/crossed-leaves-and-petals.webp"); }
+.g-cupped-rose-and-tulip { background-image: url("glyphs/cupped-rose-and-tulip.webp"); }
+.g-diagonal-rose-spray { background-image: url("glyphs/diagonal-rose-spray.webp"); }
+.g-eight-leaves-and-square { background-image: url("glyphs/eight-leaves-and-square.webp"); }
+.g-five-flower-bouquet { background-image: url("glyphs/five-flower-bouquet.webp"); }
+.g-flower-to-flower-border-sprig { background-image: url("glyphs/flower-to-flower-border-sprig.webp"); }
+.g-four-flowers-and-oak-leaves { background-image: url("glyphs/four-flowers-and-oak-leaves.webp"); }
+.g-holly-rosette { background-image: url("glyphs/holly-rosette.webp"); }
+.g-interlocking-petals { background-image: url("glyphs/interlocking-petals.webp"); }
+.g-leaf-wreath { background-image: url("glyphs/leaf-wreath.webp"); }
+.g-oak-leaf-cross { background-image: url("glyphs/oak-leaf-cross.webp"); }
+.g-oak-leaves-and-rings { background-image: url("glyphs/oak-leaves-and-rings.webp"); }
+.g-openwork-oak-square { background-image: url("glyphs/openwork-oak-square.webp"); }
+.g-rose-wheel { background-image: url("glyphs/rose-wheel.webp"); }
+.g-scalloped-star-medallion { background-image: url("glyphs/scalloped-star-medallion.webp"); }
+.g-single-applique-leaf { background-image: url("glyphs/single-applique-leaf.webp"); }
+.g-three-tulips { background-image: url("glyphs/three-tulips.webp"); }
+.g-tulip-sunburst { background-image: url("glyphs/tulip-sunburst.webp"); }
+.g-lg-compass-rose-blossom { background-image: url("glyphs/compass-rose-blossom-lg.webp"); }
+.g-lg-five-flower-bouquet { background-image: url("glyphs/five-flower-bouquet-lg.webp"); }
+.g-lg-holly-rosette { background-image: url("glyphs/holly-rosette-lg.webp"); }
+.g-lg-leaf-wreath { background-image: url("glyphs/leaf-wreath-lg.webp"); }
+.g-lg-oak-leaf-cross { background-image: url("glyphs/oak-leaf-cross-lg.webp"); }
+.g-lg-rose-wheel { background-image: url("glyphs/rose-wheel-lg.webp"); }
+.g-lg-scalloped-star-medallion { background-image: url("glyphs/scalloped-star-medallion-lg.webp"); }
+.g-lg-tulip-sunburst { background-image: url("glyphs/tulip-sunburst-lg.webp"); }
+
+/* Cursors: a leaf to point with, a rosette over anything you can press. */
+@media (pointer: fine) {
+  html { cursor: url("glyphs/cursor-leaf.png") 2 2, auto; cursor: image-set(url("glyphs/cursor-leaf.png") 1x, url("glyphs/cursor-leaf@2x.png") 2x) 2 2, auto; }
+  a, button, label, .workshop, .patch-button { cursor: url("glyphs/cursor-rosette.png") 15 15, pointer; cursor: image-set(url("glyphs/cursor-rosette.png") 1x, url("glyphs/cursor-rosette@2x.png") 2x) 15 15, pointer; }
+  input, textarea { cursor: text; }
+}
+/* A motif stamped where you click, and a few small ones left behind the pointer (site.js adds them). */
+.stamp { position: fixed; z-index: 70; width: var(--s, 2.5rem); height: var(--s, 2.5rem); background: center / contain no-repeat; pointer-events: none; translate: -50% -50%; animation: stamp var(--t, 1.2s) ease-out forwards; }
+@keyframes stamp { 0% { scale: 0.2; rotate: var(--a, -40deg); opacity: 0; } 18% { scale: 1.15; opacity: 1; } 35% { scale: 1; } 70% { opacity: 1; } 100% { scale: 0.9; rotate: var(--b, 20deg); opacity: 0; translate: -50% calc(-50% + var(--fall, 0px)); } }
+
+/* Big faded motifs drifting behind each page. */
+main { position: relative; overflow-x: clip; }
+.bg-glyph { position: absolute; z-index: -1; width: var(--w, 22rem); max-width: 62vw; aspect-ratio: 1; background-position: center; background-size: contain; background-repeat: no-repeat; opacity: 0.2; mix-blend-mode: multiply; pointer-events: none; animation: drift 180s linear infinite; }
+@keyframes drift { to { rotate: calc(360deg * var(--spin, 1)); } }
+/* A little vine of sprigs across the page. */
+.glyph-row { height: clamp(1.25rem, 2.2vw, 1.9rem); background: url("glyphs/flower-to-flower-border-sprig.webp") center / auto 100% space; }
+
+/* Hovers. */
+@media (hover: hover) {
+  /* nav: a tulip charm drops from the link */
+  .nav-link::before { content: ""; position: absolute; top: 100%; left: 50%; width: 1.9em; height: 1.9em; margin-top: 0.55em; background: url("glyphs/three-tulips.webp") center / contain no-repeat; translate: -50% -70%; rotate: -50deg; scale: 0.2; opacity: 0; pointer-events: none;
+    transition: translate 0.45s cubic-bezier(0.3, 1.6, 0.5, 1), rotate 0.45s cubic-bezier(0.3, 1.6, 0.5, 1), scale 0.45s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.25s; }
+  .nav-link:last-of-type::before { background-image: url("glyphs/cupped-rose-and-tulip.webp"); rotate: 50deg; }
+  .nav-link:hover::before { translate: -50% 0; rotate: 0deg; scale: 1; opacity: 1; }
+  /* workshop names: a motif spins in ahead of the name */
+  .workshop-name::before { content: ""; display: inline-block; width: 0; height: 0.82em; margin-right: 0; vertical-align: -0.06em; background: url("glyphs/tulip-sunburst.webp") left center / auto 100% no-repeat; rotate: -120deg; transition: width 0.35s ease, margin 0.35s ease, rotate 0.6s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .workshop-tba .workshop-name::before { background-image: url("glyphs/openwork-oak-square.webp"); }
+  .workshop:is(:hover, :focus-visible) .workshop-name::before { width: 0.82em; margin-right: 0.22em; rotate: 0deg; }
+}
+/* Send buttons: a rosette blooms either side */
+.patch-button { position: relative; }
+.patch-button::before, .patch-button::after { content: ""; position: absolute; top: 50%; width: 0.78em; height: 0.78em; background: url("glyphs/border-rosette.webp") center / contain no-repeat; translate: 0 -50%; scale: 0; rotate: -120deg; transition: scale 0.4s cubic-bezier(0.3, 1.6, 0.5, 1), rotate 0.6s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.patch-button::before { left: 0.16em; }
+.patch-button::after { right: 0.16em; }
+.patch-button:is(:hover, :focus-visible):not(:disabled)::before, .patch-button:is(:hover, :focus-visible):not(:disabled)::after { scale: 1; rotate: 0deg; }
+
+/* ---- Photographs: soft, faded edges and a little extra colour, like a still from an old tape ---- */
+.piece-photo { position: relative; aspect-ratio: 21 / 22; }
+.piece-photo img { width: 100%; height: 100%; object-fit: contain; filter: saturate(1.2) contrast(1.04); transition: scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), rotate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.6s; }
+.piece-title { @apply mt-5 text-[clamp(0.95rem,1.07vw,1.05rem)] leading-tight tracking-[-0.02em] sm:mt-7; }
+.piece-title .g { margin-left: 0; margin-right: 0.4em; }
+.piece-note { @apply mt-2 text-[clamp(0.75rem,0.82vw,0.8125rem)] tracking-[-0.01em] text-paper/60; }
+.sticker { position: absolute; top: 3%; right: 1%; width: 27%; aspect-ratio: 1; background-position: center; background-size: contain; background-repeat: no-repeat; scale: 0; rotate: -70deg; pointer-events: none; filter: drop-shadow(0 1px 1.5px rgb(40 30 30 / 0.3));
+  transition: scale 0.45s cubic-bezier(0.3, 1.6, 0.5, 1), rotate 0.6s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.piece:nth-child(even) .sticker { right: auto; left: 1%; rotate: 70deg; }
+.piece:nth-child(3n) .sticker { top: auto; bottom: 3%; }
+@media (hover: hover) {
+  .piece:hover .sticker { scale: 1; rotate: 14deg; }
+  .piece:nth-child(even):hover .sticker { rotate: -14deg; }
+  .piece:hover img { scale: 1.035; rotate: -1.4deg; filter: saturate(1.4) contrast(1.06); }
+  .piece:nth-child(even):hover img { rotate: 1.4deg; }
+  .piece:hover .piece-title .g { rotate: calc(var(--r, 0deg) + 180deg); }
+}
+@media (hover: none) { .sticker { scale: 0.62; rotate: 14deg; } .piece:nth-child(even) .sticker { rotate: -14deg; } }
+/* any rectangular picture: edges fade into the paper */
+.soft-edge { -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent); mask-composite: intersect; filter: saturate(1.12); }
+
+/* ---- A touch of the 80s/90s ---- */
+/* the tagline as a karaoke caption: yellow with a dark outline */
+.tagline { background: none; padding: 0; font-weight: 500; color: var(--color-ink); text-transform: uppercase; letter-spacing: 0.04em; }
+.tagline .g { width: 1em; height: 1em; }
+
+@media (prefers-reduced-motion: reduce) { .bg-glyph { animation: none; } .stamp { display: none; } }
+/* on a phone the background motifs are smaller and fainter, so they do not crowd the page */
+@media (max-width: 40rem) { .bg-glyph { max-width: 46vw; opacity: 0.14; } }
+
+/* ---- Oval photographs: one at a time, each fading out to an ellipse, changing with a soft old-TV wipe ---- */
+@property --p { syntax: "<percentage>"; inherits: false; initial-value: 160%; }
+.stage { position: relative; display: block; isolation: isolate; }
+.oval, .oval-still { --fade: radial-gradient(closest-side, #000 50%, transparent 100%); filter: saturate(1.18) contrast(1.03); clip-path: inset(2px); }   /* the clip removes a hairline some browsers leave at the picture's edge */
+.oval-still { -webkit-mask-image: var(--fade); mask-image: var(--fade); }
+/* two masks at once: the ellipse, and a soft-edged shape that sweeps across to reveal the picture (--p runs 0% to 160%) */
+.oval { position: absolute; inset: 0; margin: auto; width: auto; height: auto; max-width: 100%; max-height: 100%; opacity: 0; --p: 160%;
+  -webkit-mask-image: var(--fade), var(--sweep); mask-image: var(--fade), var(--sweep); -webkit-mask-composite: source-in; mask-composite: intersect;
+  --sweep: linear-gradient(var(--dir, 105deg), #000 calc(var(--p) - 35%), transparent var(--p)); }
+.oval[data-fx="iris"] { --sweep: radial-gradient(circle farthest-corner, #000 calc(var(--p) - 35%), transparent var(--p)); }
+.oval.on { opacity: 1; }
+.oval.enter { z-index: 1; animation: reveal 1.3s cubic-bezier(0.45, 0, 0.3, 1) both; }
+@keyframes reveal { from { --p: 0%; } to { --p: 160%; } }
+@keyframes plain-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+/* the picture being replaced fades away while the new one arrives, so nothing is left to switch off at the end */
+.oval.leave { animation: fade-out 1.3s cubic-bezier(0.45, 0, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) { .oval.enter, .hero-stage .oval.enter { animation: plain-fade 0.4s ease both; } .oval.leave, .hero-stage .oval.leave { animation: fade-out 0.4s ease both; } }
+
+/* Home: the picture fills the page under the header; the caption sits across its lower part. */
+.hero-show { position: relative; width: 100%; }
+/* Every home photo has the same shape and fills the same oval, so one can fade straight into the next.
+   The fade changes opacity only, on a layer of its own, so the browser never redraws the picture mid-fade. */
+.hero-stage { --h: clamp(19rem, calc(100dvh - var(--header-h) - 5rem), 54rem); width: min(100%, calc(var(--h) * 0.8)); aspect-ratio: 4 / 5; margin-inline: auto; }
+.hero-stage .oval { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; -webkit-mask-image: var(--fade); mask-image: var(--fade); -webkit-mask-composite: source-over; mask-composite: add; will-change: opacity; backface-visibility: hidden; }
+.hero-stage .oval.enter { animation: plain-fade 1.8s cubic-bezier(0.4, 0, 0.6, 1) both; mix-blend-mode: plus-lighter; }
+/* A true cross-fade: the old picture goes 100% to 0% on exactly the curve the new one comes in on, and the two are added
+   together (plus-lighter), so at every moment they sum to one whole picture and the page never shows through. */
+.hero-stage .oval.leave { animation: fade-out 1.8s cubic-bezier(0.4, 0, 0.6, 1) both; }
+/* One line across the photo in a monospaced face; it wraps on phones, where one line would be too small to read. */
+/* the tagline: one half either side of the frame, each centred on the frame's height; above and below it on phones */
+.hero-caption { margin: 0; padding: 0; font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: max(1.51vw, 0.82rem); line-height: 1.45; text-wrap: balance; text-align: center; }
+.hero-caption-l { margin-bottom: 1.1rem; } .hero-caption-r { margin-top: 1.1rem; }
+@media (min-width: 48rem) {
+  .hero-caption { position: absolute; top: 50%; translate: 0 -50%; z-index: 2; width: min(calc(50% - var(--w) / 2 - 3.5rem), 22rem); margin: 0; }
+  .hero-caption-l { right: calc(50% + var(--w) / 2 + 2rem); text-align: right; }
+  .hero-caption-r { left: calc(50% + var(--w) / 2 + 2rem); text-align: left; }
+}
+.hero-caption .g { pointer-events: auto; }
+
+/* Commissions: details left, picture centre, View all right, Prev and Next beneath. */
+.text-link { @apply underline decoration-1 underline-offset-[0.28em] transition-colors hover:text-glow; }
+.viewer { display: grid; justify-items: center; row-gap: 1.25rem; text-align: center; }
+.viewer-stage { order: -1; width: 100%; height: min(58dvh, 30rem); min-height: 16rem; }
+.viewer-title { @apply text-[clamp(1.4rem,1.9vw,1.85rem)] leading-[1.05] tracking-[-0.03em]; }
+.viewer-year { @apply ml-[0.6em] text-paper/55; }
+.viewer-note { @apply mt-3 text-[clamp(1rem,1.22vw,1.2rem)] tracking-[-0.02em]; }
+.viewer-caption, .viewer-caption > * { transition: opacity 0.35s ease; }
+.viewer-caption.swap { opacity: 0; }
+.viewer-all { @apply text-[clamp(1rem,1.5vw,1.5rem)] tracking-[-0.02em]; }
+.viewer-nav { @apply flex justify-center gap-[clamp(3rem,11vw,10rem)] text-[clamp(1.15rem,1.6vw,1.6rem)] tracking-[-0.02em]; order: -1; }
+.viewer-nav button { @apply inline-flex items-center gap-[0.6em] transition-[color,translate] duration-300 hover:text-glow; }
+.viewer-nav button:first-child:hover { translate: -0.25em 0; }
+.viewer-nav button:last-child:hover { translate: 0.25em 0; }
+@media (min-width: 64rem) {
+  .viewer { grid-template-columns: 1fr minmax(0, min(44vw, 42rem)) 1fr; align-items: center; column-gap: 2rem; row-gap: 1.75rem; margin-top: -1.5rem; text-align: left; }
+  .viewer-caption { justify-self: start; }
+  .viewer-stage { order: 0; height: min(calc(100dvh - var(--header-h) - 19rem), 50rem); min-height: 22rem; }
+  .viewer-all { justify-self: end; }
+  .viewer-nav { order: 0; grid-column: 1 / -1; }
+}
+.piece { cursor: pointer; }
+
+/* ---- Moving between pages: the new page wipes in softly from the left, like a scene change ---- */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) { animation: none; }
+  ::view-transition-new(root) { animation: page-wipe 0.95s cubic-bezier(0.45, 0, 0.3, 1) both; -webkit-mask: linear-gradient(100deg, #000 38%, transparent 62%) 100% 0 / 320% 100% no-repeat; mask: linear-gradient(100deg, #000 38%, transparent 62%) 100% 0 / 320% 100% no-repeat; }
+}
+@keyframes page-wipe { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+
+
+/* ---------- Vine-framed photographs (no vignettes) ---------- */
+/* The quilt vine from the old page border, drawn small around a picture. */
+.vine-frame { --f: clamp(0.9rem, 1.9vw, 1.6rem); box-sizing: border-box; border: var(--f) solid transparent; border-image: url("border.svg") 356 / var(--f) round; }
+.oval, .oval-still, .hero-stage .oval { -webkit-mask-image: none; mask-image: none; clip-path: none; }
+
+
+/* Commissions: every piece stacked down the page. Each photo is turned and skewed a touch (--tilt, --skew, set per card)
+   and its figure drifts up or down a little as the page scrolls (--drift, set by site.js). */
+.stack { display: flex; flex-direction: column; align-items: center; gap: clamp(3rem, 7vw, 6rem); margin-top: clamp(1rem, 3vw, 3rem); }
+.card { display: grid; justify-items: center; row-gap: 1.25rem; width: min(82%, 24rem); }
+.card-wide { width: min(92%, 32rem); }
+.card-photo { translate: 0 var(--drift, 0px); will-change: translate; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }   /* straight; only the scroll drift moves it */
+.card-photo img { filter: saturate(1.15) contrast(1.03); transition: filter 0.6s; }
+.card-text { text-align: center; }
+.card-title { @apply text-[clamp(1.15rem,1.6vw,1.6rem)] leading-[1.1] tracking-[-0.03em]; }
+.card-title .g { margin-left: 0; margin-right: 0.4em; }
+.card-year { @apply ml-[0.6em] text-paper/55; }
+.card-note { @apply mt-2 text-[clamp(0.85rem,1vw,1rem)] tracking-[-0.01em] text-paper/60; }
+@media (min-width: 56rem) {
+  /* photo and words side by side, swapping sides down the page, each card nudged off centre */
+  .card { grid-template-columns: minmax(0, 1fr) 15rem; align-items: center; column-gap: 2rem; width: min(100%, 51rem); margin-left: -6vw; }
+  .card-wide { width: min(100%, 59rem); }
+  .card-text { text-align: left; }
+  .card:nth-child(even) { grid-template-columns: 15rem minmax(0, 1fr); margin-left: 6vw; }
+  .card:nth-child(even) .card-photo { order: 2; }
+  .card:nth-child(even) .card-text { text-align: right; }
+}
+@media (hover: hover) {
+  .card:hover .card-photo { transform: scale(1.015); }
+  .card:hover .card-photo img { filter: saturate(1.35) contrast(1.05); }
+  .card:hover .sticker { scale: 1; rotate: 14deg; }
+  .card:hover .card-title .g { rotate: calc(var(--r, 0deg) + 180deg); }
+}
+.card .sticker { top: -4%; right: -3%; width: 18%; z-index: 3; transition: scale 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), rotate 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.card:nth-child(even) .sticker { right: auto; left: -3%; }
+
+
+/* ---------- One colour per page ---------- */
+/* Each page sets its own background (--color-ice), text and nav colour (--color-paper) and hover colour (--color-glow).
+   Moving between pages, the new colour wipes in with the page. Each page also has its own logo file to match. */
+html[data-page="home"]        { --color-ice: #fff3ba; --color-paper: #08005f; --color-glow: #ff4f48; }   /* vanilla, navy text */
+html[data-page="workshops"]   { --color-ice: #08005f; --color-paper: #fff3ba; --color-glow: #ff8f7a; }   /* navy, vanilla text */
+html[data-page="commissions"] { --color-ice: #ffdcdc; --color-paper: #08005f; --color-glow: #ff4f48; }   /* pale pink, navy text */
+
+
+/* ---------- Quilt photo frame ---------- */
+/* quilt.svg is the quilt border redrawn as vector shapes filled with the photographed fabric: red edge and vine.
+   It is a nine-slice image, so the corners stay fixed and the vine repeats to fit a photo of any shape.
+   .quilt wraps the photo; --b is how thick the cream band looks. The photo runs right up to the band. The slice (748) and the ratios come from frame.py.
+   The flat cream and red under the artwork only show through hairline joins between the slices. */
+.quilt, .carousel, .hero-show { --b: clamp(1.9rem, 4.4vw, 4rem); }
+.quilt { position: relative; box-sizing: border-box; padding: calc(var(--b) - 1px); background: #eed9b8;
+  box-shadow: inset 0 0 0 calc(var(--b) * 0.0632 - 0.5px) #700415, 0 0.5rem 1.2rem rgb(20 10 30 / 0.2); }
+.quilt::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border: calc(var(--b) * 1.9685) solid transparent; border-image: url("quilt.svg") 748 / calc(var(--b) * 1.9685) round; }
+.quilt > img { display: block; width: 100%; height: auto; }
+/* home: the frame is as tall as the screen allows and the photos inside it are 4:5 */
+.hero-show { --h: clamp(15rem, calc((100dvh - var(--header-h) - 5rem) * 0.8), 43rem); --w: min(100%, calc((var(--h) - 2 * var(--b)) * 0.75 + 2 * var(--b))); }   /* the three photos are 3:4 and show whole */
+.hero-stage.quilt { width: var(--w); aspect-ratio: auto; margin-inline: auto; }
+.hero-stage.quilt::before { content: ""; display: block; padding-top: 133.333%; }
+.hero-stage.quilt .oval { inset: calc(var(--b) - 1px); width: calc(100% - 2 * (var(--b) - 1px)); height: calc(100% - 2 * (var(--b) - 1px)); }
+
+/* ---------- Commissions carousel ---------- */
+/* Every photo sits in the middle of the strip and is moved and scaled from there by --x (in widths) and --s, which site.js
+   sets from how far the photo is from the current one. Only the current one shows its quilt frame. */
+.carousel { --h: clamp(15rem, calc((100dvh - var(--header-h) - 5rem) * 0.8), 43rem); --w: min(64vw, calc((var(--h) - 2 * var(--b)) * 0.8 + 2 * var(--b)));
+  position: relative; width: 100vw; margin: 0 0 0 calc(50% - 50vw); padding: 0; list-style: none; overflow: clip; height: calc((var(--w) - 2 * var(--b)) * 1.3334 + 2 * var(--b) + 2rem);
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; outline: none; }
+.carousel.dragging { cursor: grabbing; }
+.car-item { position: absolute; top: 50%; left: 50%; width: var(--w); translate: -50% -50%; transform: translateX(calc(var(--x, 0) * var(--w) + var(--drag, 0px))) scale(var(--s, 1));
+  opacity: var(--o, 0); transition: transform 0.85s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.6s ease; will-change: transform; }
+.carousel.dragging .car-item { transition: opacity 0.6s ease; }
+.car-item.is-current { cursor: pointer; }
+.car-item .quilt { box-shadow: inset 0 0 0 calc(var(--b) * 0.0632 - 0.5px) #700415; transition: background-color 0.5s ease, box-shadow 0.5s ease; }   /* no drop shadow here */
+.car-item .quilt::after { transition: opacity 0.5s ease; }
+.car-item:not(.is-current) .quilt { background-color: transparent; box-shadow: none; }
+.car-item:not(.is-current) .quilt::after { opacity: 0; }
+.car-item img { filter: saturate(1.15) contrast(1.03); pointer-events: none; }
+.car-caption { display: grid; justify-items: center; row-gap: 0.4rem; margin-top: 0.75rem; text-align: center; min-height: 4.5rem; }
+@media (prefers-reduced-motion: reduce) { .car-item { transition: opacity 0.3s ease; } }
+
+/* ---------- Phone header ---------- */
+/* The logo runs the full width; the two links sit together under it, centred and a little larger. */
+@media (max-width: 39.99rem) {
+  html:not(.framed) .logo-link { justify-self: stretch; }
+  html:not(.framed) .logo { width: 100%; }
+  html:not(.framed) .site-header { column-gap: 1.6rem; row-gap: 0.8rem; }
+  html:not(.framed) .site-header .nav-link { font-size: 1.02rem; }
+  html:not(.framed) .site-header .nav-link:first-of-type { justify-self: end; }
+  html:not(.framed) .site-header .nav-link:last-of-type { justify-self: start; }
+}
+
+/* ---------- Phone: all text centred ---------- */
+@media (max-width: 39.99rem) {
+  main { text-align: center; }
+  main :is(h1, h2, h3, p, ul, ol, li, dl, div, label) { text-align: center; }
+  main .page-title { justify-content: center; margin-inline: auto; }
+  main :is(.flex, .inline-flex, .grid) { justify-content: center; justify-items: center; }
+  main .workshop-list, main .workshop { justify-items: center; align-items: center; text-align: center; }
+  main .workshop > * { margin-inline: auto; text-align: center; }
+}

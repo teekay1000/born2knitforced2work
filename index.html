@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="home">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -15,30 +15,33 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://born2knitforced2work.com/assets/og.jpg">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#fff3ba">
   <link rel="preload" href="/assets/horse-frames.webp" as="image" type="image/webp">
   <link rel="preload" as="font" type="font/otf" href="/assets/fonts/TWKLausanne-400.otf" crossorigin>
   <script>document.documentElement.classList.add("js")</script>
   <link rel="stylesheet" href="/assets/site.css">
 </head>
-<body class="bg-ice font-sans text-ink antialiased">
+<body class="bg-ice font-sans text-paper antialiased">
   <!-- Header: fixed, the same on every page. The link for the page you are on is lit. The logo links home. -->
   <header class="site-header" id="site-header">
-    <a class="nav-link justify-self-start" href="/workshops/">Workshops</a>
+    <a class="nav-link justify-self-start" href="/workshops/"><span class="nav-word nav-word-workshops" aria-hidden="true"></span><span class="sr-only">Workshops</span></a>
     <a class="logo-link" href="/" aria-label="Born 2 Knit, Forced 2 Work — home">
-      <img class="logo" src="/assets/logo.webp" width="1918" height="209" alt="Born 2 Knit, Forced 2 Work">
+      <img class="logo" src="/assets/logo-home.webp" width="1918" height="209" alt="Born 2 Knit, Forced 2 Work">
     </a>
-    <a class="nav-link justify-self-end" href="/commissions/">Commissions</a>
+    <a class="nav-link justify-self-end" href="/commissions/"><span class="nav-word nav-word-commissions" aria-hidden="true"></span><span class="sr-only">Commissions</span></a>
   </header>
 
   <main>
-  <!-- The galloping key-horse: five photos shown one after another. -->
   <section class="hero page-x">
     <h1 class="sr-only">Born 2 Knit, Forced 2 Work</h1>
-    <div class="relative -mx-3 aspect-3/2 w-[calc(100%+1.5rem)] sm:mx-0 sm:w-[min(100%,66rem,max(20rem,calc((100dvh-14rem)*3/2)))]">
-      <div class="gallop absolute inset-0 mix-blend-multiply" role="img" aria-label="A galloping horse made of keyboard keys"></div>
-      <!-- The tagline sits in the middle of the page, over the horse. It carries a strip of the page's paper so it stays readable against the keys. -->
-      <p class="absolute inset-0 m-0 flex items-center justify-center px-6 text-center text-[clamp(1.25rem,1.72vw,1.6rem)] leading-[1.1] tracking-[-0.02em] text-balance"><span class="tagline max-w-[22ch] sm:max-w-none">A textile atelier specializing in workshops and commissions</span></p>
+    <!-- One framed photo, cross-fading through the three lead pieces; it links to Commissions. The tagline sits either side of the frame
+         (above and below it on phones). -->
+    <div class="hero-show">
+      <p class="hero-caption hero-caption-l"><span class="tagline">A textile atelier<i class="g g-rose-wheel" aria-hidden="true"></i></span></p>
+      <a class="stage hero-stage quilt" href="/commissions/" aria-label="See the commissions" data-autoplay="4800" data-slides='[{"src": "/assets/commissions/headscarf-lace.webp", "alt": "Lace mohair headscarf", "w": 1200, "h": 1600}, {"src": "/assets/commissions/hoodie-white.webp", "alt": "White mohair hoodie", "w": 1200, "h": 1600}, {"src": "/assets/commissions/hat-pink-hearts-cat.webp", "alt": "Pink heart hat, modelled by a cat", "w": 1200, "h": 1600}]'>
+        <img class="oval on" src="/assets/commissions/headscarf-lace.webp" width="1200" height="1600" alt="Lace mohair headscarf">
+      </a>
+      <p class="hero-caption hero-caption-r"><span class="tagline">specializing in workshops<i class="g g-three-tulips" aria-hidden="true"></i> and commissions<i class="g g-leaf-wreath" aria-hidden="true"></i></span></p>
     </div>
   </section>
   </main>
