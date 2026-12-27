@@ -3,7 +3,7 @@
 @theme {
   --color-ink: #141210;
   --color-cream: #f4efe6;
-  --color-pink: #f2b0ec;
+  --color-ice: #edfbff;
   --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-stitch: "Home Sweet Home Outline", "Courier New", monospace;
   --color-rose: #b0408e;
@@ -17,23 +17,11 @@
   font-display: swap;
 }
 
-/* Pink knit, tiled. The image is seamless, so the repeat has no visible edges. */
-.fabric {
-  background-image: url("knit.jpg");
-  background-size: 317px auto;
-}
-/* Finer knit on phones. */
-@media (max-width: 640px) {
-  .fabric {
-    background-size: 211px auto;
-  }
-}
-
 /* Butter-yellow fabric patch with a running-stitch border, stretched to fit the form. */
 .patch {
   background-image: url("patch.webp");
   background-size: 100% 100%;
-  filter: drop-shadow(0 2px 3px rgb(110 30 90 / 0.3));
+  filter: drop-shadow(0 2px 3px rgb(40 80 100 / 0.28));
 }
 
 /* The horse: five photos side by side in one image, shown one at a time. */
