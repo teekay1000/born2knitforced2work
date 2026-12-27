@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Workshops — BORN2KNITFORCED2WORK</title>
+  <meta name="description" content="Workshops for the general public: for those who want to know more about textile art and how it can be used to impact communities.">
+  <link rel="canonical" href="https://born2knitforced2work.com/workshops/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://born2knitforced2work.com/workshops/">
+  <meta property="og:title" content="Born 2 Knit, Forced 2 Work">
+  <meta property="og:description" content="Workshops for the general public: for those who want to know more about textile art and how it can be used to impact communities.">
+  <meta property="og:image" content="https://born2knitforced2work.com/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://born2knitforced2work.com/assets/og.jpg">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="preload" as="font" type="font/otf" href="/assets/fonts/TWKLausanne-400.otf" crossorigin>
+  <script>document.documentElement.classList.add("js")</script>
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="bg-ice font-sans text-ink antialiased">
+  <!-- Header: fixed, the same on every page. The link for the page you are on is lit. The logo links home. -->
+  <header class="site-header" id="site-header">
+    <a class="nav-link justify-self-start" href="/workshops/" aria-current="page">Workshops</a>
+    <a class="order-first col-span-2 justify-self-center sm:order-none sm:col-span-1" href="/" aria-label="Born 2 Knit, Forced 2 Work — home">
+      <img class="logo" src="/assets/logo.webp" width="1918" height="209" alt="Born 2 Knit, Forced 2 Work">
+    </a>
+    <a class="nav-link justify-self-end" href="/commissions/">Commissions</a>
+  </header>
+
+  <main>
+  <section class="section page-x">
+    <div class="page-head">
+      <h1 class="page-title reveal">Workshops</h1>
+      <p class="page-intro reveal" style="--d:90ms">Workshops are intended for the general public. Those who want to know more about textile art and how it can be used to impact communities.</p>
+    </div>
+
+    <!-- The poster sets the height; the list and the description stay in view beside it while it scrolls. -->
+    <div class="grid items-start gap-x-7 gap-y-10 md:grid-cols-2 lg:grid-cols-[1fr_minmax(0,1.7fr)_1fr] lg:gap-x-[2.6vw]">
+      <ul class="workshop-list side-sticky reveal md:col-span-2 lg:col-span-1">
+        <li class="workshop" aria-current="true" tabindex="0">
+          <span class="workshop-no">Workshop 1</span>
+          <span class="workshop-name">Crafting Degrowth Imaginaries</span>
+          <span class="workshop-tag">30.05.2026 · Wien</span>
+        </li>
+        <li class="workshop workshop-tba" tabindex="0">
+          <span class="workshop-no">Workshop 2</span>
+          <span class="workshop-name">To be announced</span>
+          <span class="workshop-tag">Coming soon</span>
+        </li>
+      </ul>
+
+      <img class="reveal w-full rounded-md" style="--d:90ms" src="/assets/workshops/crafting-degrowth-imaginaries.jpg" width="556" height="695" alt="Poster: Crafting Degrowth Imaginaries. 30.05.2026, 11h00–13h00, Österreichische Postsparkasse, Georg-Coch-Platz 2, 1010 Wien. Free entry, snacks and drinks provided.">
+
+      <div class="side-sticky reveal space-y-[1.3em] text-[clamp(0.95rem,1.07vw,1.05rem)] leading-[1.25] tracking-[-0.015em]" style="--d:180ms">
+        <p>A guided conversation exploring the relationship between craft and degrowth and what the slow, attentive act of making can teach us about the art of living well with enough.</p>
+        <p>Through the lens of craft, we'll weave together four dimensions of eudaimonic fulfillment: doing, belonging, becoming, and being, and feel into how the practice of making might open new imaginaries: ways of seeing, relating, and organizing that go beyond endless growth as the measure of a good life.</p>
+        <p>No crafting experience necessary! Bring your hands, your curiosity, and if you like, a craft to work with while we (re)imagine together.</p>
+        <p>ART &amp; DEGROWTH SERIES #1<br>Hosted by Reeve · Co-organised with Degrowth Vienna</p>
+      </div>
+    </div>
+
+    <!-- The patch peeks over the bottom of the screen while you are in this section, and comes fully into view at its end. -->
+    <div class="patch-peek" aria-label="Workshop mailing list">
+      <div class="relative">
+        <form class="patch" action="https://submit-form.com/MnngloaXV" method="POST">
+          <p class="patch-caption patch-caption-long">Get on the list to be notified for new workshops</p>
+          <label class="sr-only" for="list-email">Email address</label>
+          <input id="list-email" class="patch-input" type="email" name="email" placeholder="Your email" autocomplete="email" required>
+          <input type="hidden" name="form" value="workshop-list">
+          <input class="absolute -left-[9999px]" type="text" name="_honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="patch-button" type="submit">Send</button>
+          <p class="patch-thanks" role="status" tabindex="-1" hidden>You are on the list</p>
+        </form>
+        <p class="patch-message" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <script src="/site.js"></script>
+</body>
+</html>

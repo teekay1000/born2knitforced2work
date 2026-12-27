@@ -3,40 +3,92 @@
 @theme {
   --color-ink: #141210;
   --color-cream: #f4efe6;
-  --color-ice: #edfbff;
-  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-stitch: "Home Sweet Home Outline", "Courier New", monospace;
+  --color-ice: #ffffff;   /* the page colour; the paper texture is multiplied over it */
   --color-rose: #b0408e;
   --color-sky: #5fb9d1;
   --color-butter: #f4efb5;
+  --font-sans: "TWK Lausanne", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-stitch: "Home Sweet Home Outline", "Courier New", monospace;
+  --font-gothic: "CS Amapola Stitched", "Home Sweet Home Outline", serif;
 }
 
-@font-face {
-  font-family: "Home Sweet Home Outline";
-  src: url("fonts/home-sweet-home-outline.otf") format("opentype");
-  font-display: swap;
+@font-face { font-family: "TWK Lausanne"; font-weight: 300; src: url("fonts/TWKLausanne-300.otf") format("opentype"); font-display: swap; }
+@font-face { font-family: "TWK Lausanne"; font-weight: 400; src: url("fonts/TWKLausanne-400.otf") format("opentype"); font-display: swap; }
+@font-face { font-family: "TWK Lausanne"; font-weight: 500; src: url("fonts/TWKLausanne-500.otf") format("opentype"); font-display: swap; }
+@font-face { font-family: "Home Sweet Home Outline"; src: url("fonts/home-sweet-home-outline.otf") format("opentype"); font-display: swap; }
+@font-face { font-family: "CS Amapola Stitched"; src: url("fonts/cs-amapola-stitched.otf") format("opentype"); font-display: swap; }
+
+/* ---- Shared page furniture ---- */
+
+/* Side margins used by every page: about 7% of the width on a desktop. */
+.page-x { @apply px-5 sm:px-10 lg:px-[7vw]; }
+
+/* Header: fixed, a nav link either side of the logo. site.js keeps --header-h equal to its height. */
+:root { --header-h: 7.5rem; }
+.site-header { @apply fixed inset-x-0 top-0 z-40 grid grid-cols-2 items-center gap-x-3 gap-y-3 bg-ice sm:grid-cols-[1fr_auto_1fr] px-4 pt-[calc(0.9rem+env(safe-area-inset-top))] pb-3 sm:px-8 sm:pt-5 sm:pb-4 lg:px-12; }
+.nav-link { @apply font-gothic relative text-[clamp(0.8rem,1.75vw,1.65rem)] leading-none tracking-wide text-ink/80 uppercase no-underline transition-colors duration-300 hover:text-rose; }
+.nav-link[aria-current] { @apply text-rose; }
+/* a stitched underline that draws in under the section you are in */
+.nav-link::after { content: ""; @apply absolute inset-x-0 -bottom-2 origin-left scale-x-0 border-b-2 border-dashed border-sky transition-transform duration-500; }
+.nav-link[aria-current]::after { @apply scale-x-100; }
+
+/* The horse: five photos side by side in one image, shown one at a time. */
+.gallop { background: url("horse-frames.webp") 0 0 / 500% 100% no-repeat; animation: gallop 0.6s steps(5, jump-none) infinite; }
+@keyframes gallop { to { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) { .gallop { animation: none; } }
+
+/* The pink script wordmark: full width above the nav on a phone, between the links from a tablet up. */
+.logo { @apply w-[min(100%,22rem)] sm:w-[clamp(15rem,36vw,30rem)]; }
+
+/* Paper: a seamless 3840x2160 sheet shown at half size, so it stays sharp on high-density screens. */
+/* The fixed header carries the same sheet, so it has no visible edge at the top of the page. */
+body, .site-header { background-image: url("paper.webp"); background-size: 1920px 1080px; background-blend-mode: multiply; }
+
+/* Every section fills at least one screen. */
+.hero { @apply flex min-h-dvh flex-col items-center justify-center pt-[var(--header-h)] pb-[calc(2rem+env(safe-area-inset-bottom))]; }
+.section { @apply min-h-dvh pt-[var(--header-h)] pb-24 sm:pb-32; }
+
+/* Big section title on the left, short introduction on the right. */
+.page-head { @apply grid gap-5 pt-8 pb-10 sm:pt-10 sm:pb-12 lg:grid-cols-2 lg:gap-0 lg:pt-12 lg:pb-14; }
+.page-title { @apply text-[clamp(2.75rem,6.4vw,5.75rem)] leading-[0.95] font-normal tracking-[-0.045em]; }
+.page-intro { @apply max-w-[38rem] text-[clamp(1.15rem,1.72vw,1.6rem)] leading-[1.08] tracking-[-0.02em] text-pretty; }
+
+/* ---- Workshops ---- */
+/* Columns either side of the poster stay put while the poster scrolls past. */
+.side-sticky { @apply lg:sticky lg:top-[calc(var(--header-h)+1.25rem)]; }
+.workshop-list { @apply space-y-7 lg:space-y-9 lg:pr-[8%]; }
+.workshop { @apply flex cursor-default flex-col items-start gap-2 outline-none; }
+.workshop-no { @apply text-[clamp(0.75rem,0.82vw,0.8125rem)] tracking-[-0.01em] text-ink/40 transition-colors duration-300; }
+.workshop-name { @apply text-[clamp(1.75rem,2.45vw,2.4rem)] leading-[1] tracking-[-0.035em] transition-[color,translate] duration-300 ease-out; }
+.workshop-tag { @apply font-stitch mt-1 border-2 border-dashed border-sky px-2.5 pt-1.5 pb-1 text-sm leading-none text-rose uppercase transition-[opacity,translate] duration-300 ease-out; }
+.workshop-tba .workshop-name { @apply text-ink/20; }
+@media (hover: hover) {
+  .workshop-tag { @apply -translate-y-1.5 opacity-0; }
+  .workshop:is(:hover, :focus-visible) .workshop-tag { @apply translate-y-0 opacity-100; }
+  .workshop:is(:hover, :focus-visible) .workshop-name { @apply translate-x-2 text-rose; }
+  .workshop-tba:is(:hover, :focus-visible) .workshop-name { @apply text-rose/60; }
+  .workshop:is(:hover, :focus-visible) .workshop-no { @apply text-ink/70; }
+}
+/* The mailing-list patch: on a desktop it sticks to the bottom of the screen with only its top showing. */
+.patch-peek { @apply relative z-10 mx-auto mt-20 w-full max-w-sm sm:mt-28; }
+@media (min-width: 64rem) and (min-height: 40rem) { .patch-peek { position: sticky; bottom: -11rem; } }
+
+/* ---- Things fade up as they scroll into view (only when the script is running) ---- */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .reveal { opacity: 0; translate: 0 1.1rem; transition: opacity 0.8s ease var(--d, 0ms), translate 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms); }
+  html.js .reveal.in { opacity: 1; translate: none; }
 }
 
-/* Butter-yellow fabric patch with a running-stitch border, stretched to fit the form. */
+/* ---- The patch: butter-yellow fabric with a running-stitch border, holding a small form ---- */
 .patch {
+  @apply flex aspect-3/2 w-full flex-col items-stretch justify-center gap-3 px-[13%] py-[12%] text-ink;
   background-image: url("patch.webp");
   background-size: 100% 100%;
   filter: drop-shadow(0 2px 3px rgb(40 80 100 / 0.28));
 }
-
-/* The horse: five photos side by side in one image, shown one at a time. */
-.gallop {
-  background: url("horse-frames.webp") 0 0 / 500% 100% no-repeat;
-  animation: gallop 0.6s steps(5, jump-none) infinite;
-}
-@keyframes gallop {
-  to { background-position: 100% 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .gallop { animation: none; }
-}
-
-/* Red logo with a baby-blue edge. */
-.logo {
-  filter: drop-shadow(1.5px 1.5px 0 var(--color-sky));
-}
+.patch-caption { @apply font-stitch text-center text-[clamp(1rem,5.2vw,1.375rem)] leading-none text-rose uppercase; }
+.patch-caption-long { @apply text-[clamp(0.78rem,3.9vw,1rem)] leading-[1.25] text-balance; }
+.patch-input { @apply min-w-0 border-b-2 border-dashed border-rose/60 bg-transparent px-1 py-2 text-center text-base text-ink outline-none placeholder:text-rose/60 focus:border-rose; }
+.patch-button { @apply font-stitch cursor-pointer border-2 border-dashed border-sky px-5 pt-3 pb-2.5 text-xl leading-none whitespace-nowrap text-rose uppercase transition-colors hover:bg-sky/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose disabled:cursor-default disabled:opacity-60; }
+.patch-thanks { @apply font-stitch text-center text-[clamp(1.35rem,7vw,1.9rem)] leading-[1.15] text-balance text-rose uppercase; }
+.patch-message { @apply absolute inset-x-0 top-full mt-2 text-center text-sm text-rose; }
