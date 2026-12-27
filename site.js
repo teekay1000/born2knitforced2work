@@ -54,3 +54,29 @@ for (const form of document.querySelectorAll('form.patch')) {
     }
   });
 }
+
+// The top of the vine border. Each arm runs in from its corner and stops at a flower, leaving the logo a gap.
+// Whole half-waves only (flower to flower), stretched slightly to fit, so the vine is never cut mid-leaf.
+(() => {
+  const top = document.createElement('div');
+  top.className = 'frame-top';
+  top.setAttribute('aria-hidden', 'true');
+  top.innerHTML = '<span class="frame-arm"></span><span class="frame-arm frame-arm-r"></span>';
+  document.body.append(top);
+  const logo = document.querySelector('.logo');
+  const lay = () => {
+    const frame = parseFloat(getComputedStyle(document.body).paddingTop) || 0;
+    const run = document.documentElement.clientWidth - 2 * frame;
+    const gap = (logo ? logo.getBoundingClientRect().width : 0) + frame * 0.95;   // logo plus room for the end flowers
+    const arm = Math.max(0, (run - gap) / 2);
+    const halves = Math.round(arm / (frame * 368 / 356));                        // one half-wave is 368/356 of the band
+    top.hidden = !halves;
+    if (!halves) return;
+    top.style.setProperty('--arm', arm + 'px');
+    top.style.setProperty('--wave', (2 * arm) / halves + 'px');
+    top.dataset.end = halves % 2 ? 'in' : 'out';
+  };
+  lay();
+  addEventListener('resize', lay);
+  addEventListener('load', lay);
+})();

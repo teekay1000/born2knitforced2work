@@ -21,12 +21,12 @@
 /* ---- Shared page furniture ---- */
 
 /* Side margins used by every page: about 7% of the width on a desktop. */
-.page-x { @apply px-5 sm:px-10 lg:px-[7vw]; }
+.page-x { @apply px-4 sm:px-8 lg:px-[4.5vw]; }
 
 /* Header: fixed, a nav link either side of the logo. site.js keeps --header-h equal to its height. */
 :root { --header-h: 7.5rem; }
-.site-header { @apply fixed inset-x-0 top-0 z-40 grid grid-cols-2 items-center gap-x-3 gap-y-3 bg-ice sm:grid-cols-[1fr_auto_1fr] px-4 pt-[calc(0.9rem+env(safe-area-inset-top))] pb-3 sm:px-8 sm:pt-5 sm:pb-4 lg:px-12; }
-.nav-link { @apply font-gothic relative text-[clamp(0.8rem,1.75vw,1.65rem)] leading-none tracking-wide text-ink/80 uppercase no-underline transition-colors duration-300 hover:text-rose; }
+.site-header { @apply fixed inset-x-0 top-0 grid grid-cols-2 items-center gap-x-3 bg-ice px-4 pt-[calc(0.9rem+env(safe-area-inset-top))] pb-3 sm:px-8 sm:pt-5 sm:pb-4 lg:px-12; }
+.nav-link { @apply font-gothic relative text-[clamp(0.72rem,1.4vw,1.3rem)] leading-none tracking-wide text-ink/80 uppercase no-underline transition-colors duration-300 hover:text-rose; }
 .nav-link[aria-current] { @apply text-rose; }
 /* a stitched underline that draws in under the section you are in */
 .nav-link::after { content: ""; @apply absolute inset-x-0 -bottom-2 origin-left scale-x-0 border-b-2 border-dashed border-sky transition-transform duration-500; }
@@ -38,15 +38,34 @@
 @media (prefers-reduced-motion: reduce) { .gallop { animation: none; } }
 
 /* The pink script wordmark: full width above the nav on a phone, between the links from a tablet up. */
-.logo { @apply w-[min(100%,22rem)] sm:w-[clamp(15rem,36vw,30rem)]; }
+/* The logo sits in the top of the border itself, in a gap the vine leaves for it. */
+.logo-link { position: fixed; top: 0; left: 50%; translate: -50% 0; height: var(--frame); display: flex; align-items: center; }
+.logo { height: calc(var(--frame) * 0.74); width: auto; max-width: none; }
 
 /* Paper: a seamless 3840x2160 sheet shown at half size, so it stays sharp on high-density screens. */
 /* The fixed header carries the same sheet, so it has no visible edge at the top of the page. */
 body, .site-header { background-image: url("paper.webp"); background-size: 1920px 1080px; background-blend-mode: multiply; }
 
-/* Every section fills at least one screen. */
-.hero { @apply flex min-h-dvh flex-col items-center justify-center pt-[var(--header-h)] pb-[calc(2rem+env(safe-area-inset-bottom))]; }
-.section { @apply min-h-dvh pt-[var(--header-h)] pb-24 sm:pb-32; }
+/* ---- The quilt border: a vine of leaves and flowers framing the window on every page ---- */
+/* border.svg holds four corners and one repeating piece per side; the browser repeats the pieces to fit. */
+:root { --frame: clamp(1.75rem, 4.6vw, 4.25rem); }
+body { padding: var(--frame); }
+body::before, body::after { content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+/* a paper-coloured band behind the vine, so page content never shows through it while scrolling */
+body::before { border: var(--frame) solid color-mix(in srgb, var(--color-ice) 97.5%, #000); }
+body::after { border: var(--frame) solid transparent; border-image: url("border.svg") 356 / var(--frame) round; }
+/* The top run of the vine: one arm from each corner, each stopping at a flower short of the logo.
+   site.js sets --arm (an arm's length) and --wave (the length of one full wave) to fit the window. */
+.frame-top { position: fixed; top: 0; right: var(--frame); left: var(--frame); height: var(--frame); z-index: 61; pointer-events: none; }
+.frame-arm { position: absolute; top: 0; left: 0; width: var(--arm, 0px); height: 100%; background: url("border-top.svg") left top / var(--wave, 1px) 100% repeat-x; }
+.frame-arm-r { right: 0; left: auto; transform: scaleX(-1); }
+.frame-arm::after { content: ""; position: absolute; top: calc(var(--frame) * 0.2402); right: 0; width: calc(var(--frame) * 0.5618); aspect-ratio: 1; translate: 50% -50%; background: url("border-flower.svg") center / contain no-repeat; }
+.frame-top[data-end="in"] .frame-arm::after { top: calc(var(--frame) * 0.7598); }
+.site-header { z-index: 61; top: var(--frame); right: var(--frame); left: var(--frame); background-position: calc(-1 * var(--frame)) calc(-1 * var(--frame)); }
+
+/* Every section fills at least one screen (inside the border). */
+.hero { min-height: calc(100dvh - 2 * var(--frame)); @apply flex flex-col items-center justify-center pt-[var(--header-h)] pb-[calc(2rem+env(safe-area-inset-bottom))]; }
+.section { min-height: calc(100dvh - 2 * var(--frame)); @apply pt-[var(--header-h)] pb-24 sm:pb-32; }
 
 /* Big section title on the left, short introduction on the right. */
 .page-head { @apply grid gap-5 pt-8 pb-10 sm:pt-10 sm:pb-12 lg:grid-cols-2 lg:gap-0 lg:pt-12 lg:pb-14; }
@@ -55,7 +74,7 @@ body, .site-header { background-image: url("paper.webp"); background-size: 1920p
 
 /* ---- Workshops ---- */
 /* Columns either side of the poster stay put while the poster scrolls past. */
-.side-sticky { @apply lg:sticky lg:top-[calc(var(--header-h)+1.25rem)]; }
+.side-sticky { @apply lg:sticky lg:top-[calc(var(--frame)+var(--header-h)+1.25rem)]; }
 .workshop-list { @apply space-y-7 lg:space-y-9 lg:pr-[8%]; }
 .workshop { @apply flex cursor-default flex-col items-start gap-2 outline-none; }
 .workshop-no { @apply text-[clamp(0.75rem,0.82vw,0.8125rem)] tracking-[-0.01em] text-ink/40 transition-colors duration-300; }
@@ -71,7 +90,7 @@ body, .site-header { background-image: url("paper.webp"); background-size: 1920p
 }
 /* The mailing-list patch: on a desktop it sticks to the bottom of the screen with only its top showing. */
 .patch-peek { @apply relative z-10 mx-auto mt-20 w-full max-w-sm sm:mt-28; }
-@media (min-width: 64rem) and (min-height: 40rem) { .patch-peek { position: sticky; bottom: -11rem; } }
+@media (min-width: 64rem) and (min-height: 40rem) { .patch-peek { position: sticky; bottom: calc(var(--frame) - 11rem); } }
 
 /* ---- Things fade up as they scroll into view (only when the script is running) ---- */
 @media (prefers-reduced-motion: no-preference) {
